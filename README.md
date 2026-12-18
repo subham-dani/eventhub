@@ -11,11 +11,12 @@ EventHub is a Django REST Framework API for browsing events and managing seat re
 ## Run with PostgreSQL and Docker
 
 ```bash
-cp .env.example .env
 docker compose up --build
 ```
 
 Compose starts PostgreSQL 18, waits for its health check, runs Django migrations, and starts the API. The database is also available on host port `5432`. Open `http://127.0.0.1:8000/api/`; Django's browsable API is enabled. PostgreSQL data is persisted in the `c24_task_pgdata` volume mounted at `/var/lib/postgresql`. Use `docker compose down` to stop the services without deleting the data. The committed `.env.example` credentials are for local development only; change them before using this setup outside a trusted local machine.
+
+No `.env` file is needed to run locally. To override the development settings, copy `.env.example` to `.env` and edit the values. If host port `5432` is already in use, change the host side of the database port mapping in `docker-compose.yml` (for example, `5433:5432`).
 
 ## Run locally without Docker
 
@@ -85,4 +86,6 @@ python manage.py test
 
 ## Thunder Client in Cursor
 
-In Cursor, import [`postman/EventHub.postman_collection.json`](postman/EventHub.postman_collection.json) into Thunder Client using its Postman collection import. Set the collection variable `baseUrl` to `http://127.0.0.1:8000/api`, then run **Create event**, **Successful reservation**, **Overbooking failure**, and **Cancel reservation** in order. The requests save the created event and reservation IDs automatically. Capture the Thunder Client response panes for the successful reservation (`201`), overbooking failure (`400`), and cancellation (`200`) as submission screenshots.
+In Cursor, import [`postman/EventHub.postman_collection.json`](postman/EventHub.postman_collection.json) into Thunder Client using its Postman collection import. Set `baseUrl` to `http://127.0.0.1:8000/api`. Run **Create event** first and copy the returned `id` into the `event` field in both reservation request bodies and the `event_id` filter request. Run **Successful reservation**, note its returned reservation `id`, then run **Overbooking failure**. Before running **Cancel reservation**, replace `{{reservationId}}` in its URL with the reservation ID from the successful response. This works even when the database already contains records.
+
+Capture the Thunder Client response panes for the successful reservation (`201 Created`), overbooking failure (`400 Bad Request`), and cancellation (`200 OK`). Save them in `docs/screenshots/` (create the folder if needed), then add them to this README with Markdown image links before submitting.
