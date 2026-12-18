@@ -6,8 +6,20 @@ EventHub is a Django REST Framework API for browsing events and managing seat re
 
 - Python 3.10+
 - pip
+- Docker and Docker Compose (recommended for PostgreSQL)
 
-## Run locally
+## Run with PostgreSQL and Docker
+
+```bash
+cp .env.example .env
+docker compose up --build
+```
+
+Compose starts PostgreSQL, waits for its health check, runs Django migrations, and starts the API. Open `http://127.0.0.1:8000/api/`; Django's browsable API is enabled. PostgreSQL data is persisted in the `postgres_data` volume. Use `docker compose down` to stop the services without deleting the data. The committed `.env.example` credentials are for local development only; change them before using this setup outside a trusted local machine.
+
+## Run locally without Docker
+
+For quick development, Django defaults to SQLite if `DB_ENGINE` is unset:
 
 ```bash
 python -m venv .venv
@@ -17,7 +29,7 @@ python manage.py migrate
 python manage.py runserver
 ```
 
-The API is available at `http://127.0.0.1:8000/api/`. Django's browsable API is enabled.
+To run Django locally against PostgreSQL instead, start the `db` service with `docker compose up -d db`, set `DB_ENGINE=postgres`, and set the `POSTGRES_*` environment variables from `.env`. Use `POSTGRES_HOST=localhost` for this local process.
 
 ## Endpoints
 
@@ -71,6 +83,6 @@ Seat inventory changes use a conditional database update inside `transaction.ato
 python manage.py test
 ```
 
-## Postman
+## Thunder Client in Cursor
 
-Import [`postman/EventHub.postman_collection.json`](postman/EventHub.postman_collection.json) into Postman. Set the collection variable `baseUrl` to `http://127.0.0.1:8000/api`, then run **Create event**, **Successful reservation**, **Overbooking failure**, and **Cancel reservation** in order. The requests save the created event and reservation IDs automatically. Capture the Postman response panes for the successful reservation (`201`), overbooking failure (`400`), and cancellation (`200`) as submission screenshots.
+In Cursor, import [`postman/EventHub.postman_collection.json`](postman/EventHub.postman_collection.json) into Thunder Client using its Postman collection import. Set the collection variable `baseUrl` to `http://127.0.0.1:8000/api`, then run **Create event**, **Successful reservation**, **Overbooking failure**, and **Cancel reservation** in order. The requests save the created event and reservation IDs automatically. Capture the Thunder Client response panes for the successful reservation (`201`), overbooking failure (`400`), and cancellation (`200`) as submission screenshots.
