@@ -14,9 +14,9 @@ EventHub is a Django REST Framework API for browsing events and managing seat re
 docker compose up --build
 ```
 
-Compose starts PostgreSQL 18, waits for its health check, runs Django migrations, and starts the API. The database is also available on host port `5432`. Open `http://127.0.0.1:8000/api/`; Django's browsable API is enabled. PostgreSQL data is persisted in the `c24_task_pgdata` volume mounted at `/var/lib/postgresql`. Use `docker compose down` to stop the services without deleting the data. The committed `.env.example` credentials are for local development only; change them before using this setup outside a trusted local machine.
+Compose starts a separate PostgreSQL 18 database for EventHub, waits for its health check, runs Django migrations, and starts the API. EventHub's database is available on host port `5433`, leaving port `5432` free for other projects. Open `http://127.0.0.1:8000/api/`; Django's browsable API is enabled. PostgreSQL data is persisted in the `eventhub_pgdata` volume mounted at `/var/lib/postgresql`. Use `docker compose down` to stop the services without deleting the data. The committed `.env.example` credentials are for local development only; change them before using this setup outside a trusted local machine.
 
-No `.env` file is needed to run locally. To override the development settings, copy `.env.example` to `.env` and edit the values. If host port `5432` is already in use, change the host side of the database port mapping in `docker-compose.yml` (for example, `5433:5432`).
+No `.env` file is needed to run locally. To override the development settings, copy `.env.example` to `.env` and edit the values. If host port `5433` is already in use, change the host side of the database port mapping in `docker-compose.yml`.
 
 ## Run locally without Docker
 
@@ -30,7 +30,7 @@ python manage.py migrate
 python manage.py runserver
 ```
 
-To run Django locally against PostgreSQL instead, start the `db` service with `docker compose up -d db`, set `DB_ENGINE=postgres`, and set the `POSTGRES_*` environment variables from `.env`. Use `POSTGRES_HOST=localhost` for this local process.
+To run Django locally against PostgreSQL instead, start EventHub's `db` service with `docker compose up -d db`, set `DB_ENGINE=postgres`, and set the `POSTGRES_*` environment variables from `.env.example`. Use `POSTGRES_HOST=localhost` and `POSTGRES_PORT=5433` for this local process.
 
 ## Endpoints
 
