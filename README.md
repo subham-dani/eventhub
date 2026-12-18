@@ -1,2 +1,72 @@
-# eventhub
-EventHub backend API for event discovery and seat reservations using Django REST Framework.
+# EventHub
+
+EventHub is a Django REST Framework API for browsing events and managing seat reservations. Reservation and cancellation operations update seat inventory inside database transactions to prevent concurrent requests from overselling an event.
+
+## Requirements
+
+- Python 3.10+
+- pip
+
+## Run locally
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+python manage.py migrate
+python manage.py runserver
+```
+
+The API is available at `http://127.0.0.1:8000/api/`. Django's browsable API is enabled.
+
+## Endpoints
+
+| Method | Path | Description |
+| --- | --- | --- |
+| GET | `/api/events/` | List events; optionally filter with `?status=upcoming` and/or `?venue=hall`. |
+| POST | `/api/events/` | Create an event. |
+| GET | `/api/events/{id}/` | Retrieve an event and its confirmed reservation count. |
+| PUT/PATCH | `/api/events/{id}/` | Update an event. |
+| DELETE | `/api/events/{id}/` | Delete an event and its reservations. |
+| GET | `/api/reservations/` | List reservations; optionally filter with `?event_id={id}`. |
+| POST | `/api/reservations/` | Reserve seats for an upcoming or ongoing event. |
+| GET | `/api/reservations/{id}/` | Retrieve a reservation. |
+| PUT/PATCH | `/api/reservations/{id}/` | Update reservation details. Reservation status is read-only here. |
+| DELETE | `/api/reservations/{id}/` | Delete a reservation. Use cancel to restore its seats first. |
+| POST | `/api/reservations/{id}/cancel/` | Cancel a confirmed reservation and return its seats to inventory. |
+
+### Example: create an event
+
+```json
+{
+  "title": "PyCon India 2025",
+  "venue": "NIMHANS Convention Centre, Bangalore",
+  "date": "2025-09-20",
+  "total_seats": 500,
+  "available_seats": 500,
+  "status": "upcoming"
+}
+```
+
+### Example: reserve seats
+
+```json
+{
+  "event": 1,
+  "attendee_name": "Priya Sharma",
+  "attendee_email": "priya@example.com",
+  "seats_reserved": 2
+}
+```
+
+A successful reservation returns `201 Created`. If there are not enough seats, the API returns `400 Bad Request` with the available seat count. Cancellation is performed by sending a body-less `POST` to `/api/reservations/{id}/cancel/`.
+
+## Design decision
+
+Seat inventory changes use a conditional database update inside `transaction.atomic()`. The update only succeeds when enough seats remain and the event is still reservable, so simultaneous requests cannot both claim the same final seats. Cancellation similarly changes the reservation status only once before restoring inventory.
+
+## Tests
+
+```bash
+python manage.py test
+```
