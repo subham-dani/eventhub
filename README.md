@@ -15,7 +15,7 @@ cp .env.example .env
 docker compose up --build
 ```
 
-Compose starts PostgreSQL, waits for its health check, runs Django migrations, and starts the API. Open `http://127.0.0.1:8000/api/`; Django's browsable API is enabled. PostgreSQL data is persisted in the `postgres_data` volume. Use `docker compose down` to stop the services without deleting the data. The committed `.env.example` credentials are for local development only; change them before using this setup outside a trusted local machine.
+Compose starts PostgreSQL 18, waits for its health check, runs Django migrations, and starts the API. The database is also available on host port `5432`. Open `http://127.0.0.1:8000/api/`; Django's browsable API is enabled. PostgreSQL data is persisted in the `c24_task_pgdata` volume mounted at `/var/lib/postgresql`. Use `docker compose down` to stop the services without deleting the data. The committed `.env.example` credentials are for local development only; change them before using this setup outside a trusted local machine.
 
 ## Run locally without Docker
 
