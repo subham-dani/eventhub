@@ -1,0 +1,236 @@
+{
+  "info": {
+    "_postman_id": "66bbf9d1-4193-482f-a071-08e0f9b9ba21",
+    "name": "EventHub API",
+    "description": "Event browsing, seat reservation, overbooking validation, and cancellation examples.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8000/api"
+    },
+    {
+      "key": "eventId",
+      "value": ""
+    },
+    {
+      "key": "reservationId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Create event",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"EventHub Postman Demo\",\n  \"venue\": \"Convention Centre\",\n  \"date\": \"2027-09-20\",\n  \"total_seats\": 3,\n  \"available_seats\": 3,\n  \"status\": \"upcoming\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/events/",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "events",
+            ""
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Event created', function () {",
+              "  pm.response.to.have.status(201);",
+              "});",
+              "pm.collectionVariables.set('eventId', pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Successful reservation",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"event\": {{eventId}},\n  \"attendee_name\": \"Priya Sharma\",\n  \"attendee_email\": \"priya@example.com\",\n  \"seats_reserved\": 2\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/reservations/",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "reservations",
+            ""
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Reservation created', function () {",
+              "  pm.response.to.have.status(201);",
+              "  pm.expect(pm.response.json().status).to.eql('confirmed');",
+              "});",
+              "pm.collectionVariables.set('reservationId', pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Overbooking failure",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"event\": {{eventId}},\n  \"attendee_name\": \"Overbooking Attempt\",\n  \"attendee_email\": \"overbook@example.com\",\n  \"seats_reserved\": 2\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/reservations/",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "reservations",
+            ""
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Insufficient seats rejected', function () {",
+              "  pm.response.to.have.status(400);",
+              "  pm.expect(pm.response.text()).to.include('Only 1 seat(s) available.');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cancel reservation",
+      "request": {
+        "method": "POST",
+        "url": {
+          "raw": "{{baseUrl}}/reservations/{{reservationId}}/cancel/",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "reservations",
+            "{{reservationId}}",
+            "cancel",
+            ""
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Reservation cancelled', function () {",
+              "  pm.response.to.have.status(200);",
+              "  pm.expect(pm.response.json().status).to.eql('cancelled');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "List events by venue",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/events/?venue=Convention",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "events",
+            ""
+          ],
+          "query": [
+            {
+              "key": "venue",
+              "value": "Convention"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "List reservations by event",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/reservations/?event_id={{eventId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "reservations",
+            ""
+          ],
+          "query": [
+            {
+              "key": "event_id",
+              "value": "{{eventId}}"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

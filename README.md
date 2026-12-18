@@ -70,3 +70,7 @@ Seat inventory changes use a conditional database update inside `transaction.ato
 ```bash
 python manage.py test
 ```
+
+## Postman
+
+Import [`postman/EventHub.postman_collection.json`](postman/EventHub.postman_collection.json) into Postman. Set the collection variable `baseUrl` to `http://127.0.0.1:8000/api`, then run **Create event**, **Successful reservation**, **Overbooking failure**, and **Cancel reservation** in order. The requests save the created event and reservation IDs automatically. Capture the Postman response panes for the successful reservation (`201`), overbooking failure (`400`), and cancellation (`200`) as submission screenshots.
