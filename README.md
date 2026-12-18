@@ -89,3 +89,12 @@ python manage.py test
 In Cursor, import [`postman/EventHub.postman_collection.json`](postman/EventHub.postman_collection.json) into Thunder Client using its Postman collection import. Set `baseUrl` to `http://127.0.0.1:8000/api`. Run **Create event** first and copy the returned `id` into the `event` field in both reservation request bodies and the `event_id` filter request. Run **Successful reservation**, note its returned reservation `id`, then run **Overbooking failure**. Before running **Cancel reservation**, replace `{{reservationId}}` in its URL with the reservation ID from the successful response. This works even when the database already contains records.
 
 Capture the Thunder Client response panes for the successful reservation (`201 Created`), overbooking failure (`400 Bad Request`), and cancellation (`200 OK`). Save them in `docs/screenshots/` (create the folder if needed), then add them to this README with Markdown image links before submitting.
+
+
+## API screenshots
+
+![Successful reservation — 201 Created](docs/screenshots/reservation-created.png)
+
+![Overbooking rejected — 400 Bad Request](docs/screenshots/overbooking-failure.png)
+
+![Reservation cancelled — 200 OK](docs/screenshots/reservation-cancelled.png)
